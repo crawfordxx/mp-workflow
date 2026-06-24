@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 工具缓存
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# 渲染产物
+content.html
+preview.html
+draft.json
+images.json
+
+# 本地图与封面（按需，避免把素材当代码提交）
+img/
+*.png
+*.jpg
+*.jpeg
+
+# 系统
+.DS_Store
