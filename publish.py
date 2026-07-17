@@ -35,6 +35,7 @@ HINTS = {
     40001: "AppSecret 错或被重置。核对 echo $WECHAT_SECRET 与公众号后台一致。",
     41002: "缺 appid。先 export WECHAT_APPID=<你的公众号 AppID>。",
     45002: "草稿正文 > 20000 字符，精简 HTML 或拆多篇。",
+    45004: "digest 太长（文档说 128 字，实测中文 ~120 字就超），压到 80-100 字。",
     40007: "media_id 非法，确认封面用的是 upload_thumb 返回的永久 media_id。",
 }
 

@@ -59,13 +59,13 @@ python3 publish.py upload_img   ./img/01.png    # 正文图 → 打印 mmbiz url
 python3 publish.py create_draft draft.json      # 打印草稿 media_id，进后台待人工发表
 ```
 
-`draft.json` 结构（title ≤32 字，digest ≤128 字）：
+`draft.json` 结构（title ≤32 字，digest 压到 80-100 字）：
 
 ```json
 {"articles":[{
   "title":"≤32字",
   "author":"<署名>",
-  "digest":"≤128字",
+  "digest":"80-100字",
   "content":"<content.html 的内联 HTML>",
   "content_source_url":"<原文链接，可空>",
   "thumb_media_id":"<upload_thumb 返回的 media_id>",
@@ -74,6 +74,7 @@ python3 publish.py create_draft draft.json      # 打印草稿 media_id，进后
 ```
 
 - API 只能推**草稿**，最终群发要回 mp.weixin.qq.com 后台手动点「发表」（平台限制，与工具无关）。
+- `digest` 官方文档说上限 128 字，但实测中文摘要超过 ~120 字就会被 `45004` 拒掉（微信按自己的口径算长度）。写 80-100 字最稳。
 
 #### IP 白名单（最常踩的坑）
 
@@ -114,5 +115,6 @@ python3 publish.py create_draft draft.json      # 打印草稿 media_id，进后
 | `41002 appid missing` | 没设 AppID | `export WECHAT_APPID=<你的公众号 AppID>` |
 | `40001 invalid credential` | AppSecret 错/被重置 | 核对 `echo $WECHAT_SECRET` 与后台一致 |
 | `45002 content too long` | 草稿正文 > 20000 字符 | 精简 HTML 或拆多篇 |
+| `45004 description out of limit` | digest 太长（中文 ~120 字就超） | 摘要压到 80-100 字 |
 | 正文图不显示 | 用了外链而非微信图 | 先 `upload_img`，用返回的 mmbiz url |
 | `缺 requests` | 环境没装 | `pip3 install requests` |
