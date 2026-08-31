@@ -29,9 +29,11 @@ python3 publish.py create_draft draft.json
 
 调用微信 API 的机器，出口 IP 必须在公众号白名单里，否则报 `40164 invalid ip`：
 
-1. 打开微信公众号后台 [mp.weixin.qq.com](https://mp.weixin.qq.com) → 设置与开发 → 基本配置 → IP 白名单（开发者文档入口：[developers.weixin.qq.com](https://developers.weixin.qq.com)）
-2. 本机先运行 `python3 publish.py myip`，微信会回显你的出口公网 IP，把它原样填进白名单
+1. 本机先运行 `python3 publish.py myip`，微信会回显你的出口公网 IP
+2. 打开微信公众号后台 [mp.weixin.qq.com](https://mp.weixin.qq.com) → 设置与开发 → 安全中心 → IP 白名单，把回显 IP 原样填入
 3. 修改白名单需要公众号管理员扫码确认；家庭宽带动态 IP 变化后要重新添加
+
+> AppID / AppSecret 从 [developers.weixin.qq.com](https://developers.weixin.qq.com) 获取。
 
 写法、方言与完整管线见 [SKILL.md](SKILL.md)，视觉规范见 [DESIGN.md](DESIGN.md)。
 

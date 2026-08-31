@@ -13,7 +13,7 @@ description: 公众号创作总编排：账号定位、选题研究、长短文�
 
 | 环境变量 | 含义 | 获取位置 |
 |---|---|---|
-| `WECHAT_APPID` | 公众号 AppID | mp.weixin.qq.com → 设置与开发 → 基本配置 |
+| `WECHAT_APPID` | 公众号 AppID | [developers.weixin.qq.com](https://developers.weixin.qq.com) 注册后获取 |
 | `WECHAT_SECRET` | 公众号 AppSecret | 同上 |
 | `LUMINA_API_KEY` | GPT Image 2 生图密钥（可选，需生成图/封面时） | 在 [luminaapis.com](https://luminaapis.com) 申请 |
 
@@ -194,7 +194,7 @@ python3 "$SKILL_DIR/publish.py" create_draft draft.json
 
 ### IP 白名单
 
-发布机器的出口公网 IP 必须在公众号后台白名单中，否则微信会回 `40164`。唯一权威来源是同一台机器运行 `publish.py myip` 后微信回显的 IP；不要用第三方查 IP 网站代替。后台路径：设置与开发 → 基本配置 → IP 白名单。添加白名单需要管理员手动确认，无法 API 自动化；家庭动态 IP 变化后须重加。
+发布机器的出口公网 IP 必须在公众号后台白名单中，否则微信会回 `40164`。唯一权威来源是同一台机器运行 `publish.py myip` 后微信回显的 IP；不要用第三方查 IP 网站代替。后台路径：mp.weixin.qq.com → 设置与开发 → 安全中心 → IP 白名单。添加白名单需要管理员手动确认，无法 API 自动化；家庭动态 IP 变化后须重加。
 
 ## 排错
 
