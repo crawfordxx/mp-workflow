@@ -11,6 +11,7 @@
   python3 publish.py token                 # 取 access_token，兼当"这台机器能不能发"的体检
   python3 publish.py upload_thumb <file>    # 传永久素材 → 打印 media_id（作封面 thumb_media_id）
   python3 publish.py upload_img   <file>    # 传正文图 → 打印 mmbiz url（填进 <img src> / images.json）
+  python3 publish.py validate_draft <draft.json>  # 本地检查草稿，不请求微信 API
   python3 publish.py create_draft <draft.json>  # 建草稿 → 打印草稿 media_id
 
 在 Mac / Windows 上跑法完全一样（纯 Python）。依赖：requests（缺则 `pip3 install requests`）。
@@ -27,6 +28,9 @@ except ImportError:
     sys.exit("缺 requests：先跑 `pip3 install requests`")
 
 API = "https://api.weixin.qq.com/cgi-bin"
+MAX_TITLE_LENGTH = 32
+MAX_DIGEST_LENGTH = 128
+MAX_CONTENT_LENGTH = 20000
 
 # 常见错误码 → 人话
 HINTS = {
@@ -35,7 +39,6 @@ HINTS = {
     40001: "AppSecret 错或被重置。核对 echo $WECHAT_SECRET 与公众号后台一致。",
     41002: "缺 appid。先 export WECHAT_APPID=<你的公众号 AppID>。",
     45002: "草稿正文 > 20000 字符，精简 HTML 或拆多篇。",
-    45004: "digest 太长（文档说 128 字，实测中文 ~120 字就超），压到 80-100 字。",
     40007: "media_id 非法，确认封面用的是 upload_thumb 返回的永久 media_id。",
 }
 
@@ -137,10 +140,53 @@ def upload_img(path):
     return _check(r.json())["url"]
 
 
-def create_draft(json_path):
-    token = get_token()
+def validate_draft_payload(payload):
+    """Validate WeChat draft fields locally before requesting the API."""
+    if not isinstance(payload, dict):
+        raise ValueError("draft.json 顶层必须是对象。")
+    articles = payload.get("articles")
+    if not isinstance(articles, list) or not articles:
+        raise ValueError("draft.json 必须包含至少一篇 articles。")
+
+    for index, article in enumerate(articles, start=1):
+        if not isinstance(article, dict):
+            raise ValueError(f"articles[{index}] 必须是对象。")
+        for field in ("title", "content", "thumb_media_id"):
+            if not isinstance(article.get(field), str) or not article[field].strip():
+                raise ValueError(f"articles[{index}].{field} 必须是非空字符串。")
+        digest = article.get("digest", "")
+        if not isinstance(digest, str):
+            raise ValueError(f"articles[{index}].digest 必须是字符串。")
+        if len(article["title"]) > MAX_TITLE_LENGTH:
+            raise ValueError(
+                f"articles[{index}].title 超过 {MAX_TITLE_LENGTH} 字符。"
+            )
+        if len(digest) > MAX_DIGEST_LENGTH:
+            raise ValueError(
+                f"articles[{index}].digest 超过 {MAX_DIGEST_LENGTH} 字符。"
+            )
+        if len(article["content"]) > MAX_CONTENT_LENGTH:
+            raise ValueError(
+                f"articles[{index}].content 超过 {MAX_CONTENT_LENGTH} 字符。"
+            )
+        if article.get("show_cover_pic", 1) not in (0, 1):
+            raise ValueError(f"articles[{index}].show_cover_pic 只能是 0 或 1。")
+    return payload
+
+
+def load_and_validate_draft(json_path):
     with open(json_path, encoding="utf-8") as f:
         payload = json.load(f)
+    return validate_draft_payload(payload)
+
+
+def validate_draft(json_path):
+    return load_and_validate_draft(json_path)
+
+
+def create_draft(json_path):
+    payload = load_and_validate_draft(json_path)
+    token = get_token()
     # 微信要原始 UTF-8 JSON，自己编码避免中文被转义出问题
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     r = requests.post(
@@ -157,23 +203,29 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     cmd = sys.argv[1]
-    if cmd == "myip":
-        myip()
-    elif cmd == "token":
-        print(get_token())
-    elif cmd == "upload_thumb":
-        print(upload_thumb(sys.argv[2]))
-    elif cmd == "upload_img":
-        print(upload_img(sys.argv[2]))
-    elif cmd == "create_draft":
-        mid = create_draft(sys.argv[2])
-        print(mid)
-        print(
-            "✅ 草稿已建，回 mp.weixin.qq.com → 草稿箱 → 找到这篇 → 点「发表」",
-            file=sys.stderr,
-        )
-    else:
-        sys.exit(f"未知子命令：{cmd}\n{__doc__}")
+    try:
+        if cmd == "myip":
+            myip()
+        elif cmd == "token":
+            print(get_token())
+        elif cmd == "upload_thumb":
+            print(upload_thumb(sys.argv[2]))
+        elif cmd == "upload_img":
+            print(upload_img(sys.argv[2]))
+        elif cmd == "validate_draft":
+            payload = validate_draft(sys.argv[2])
+            print(f"✅ 草稿校验通过：{len(payload['articles'])} 篇文章。")
+        elif cmd == "create_draft":
+            mid = create_draft(sys.argv[2])
+            print(mid)
+            print(
+                "✅ 草稿已建，回 mp.weixin.qq.com → 草稿箱 → 找到这篇 → 点「发表」",
+                file=sys.stderr,
+            )
+        else:
+            sys.exit(f"未知子命令：{cmd}\n{__doc__}")
+    except (IndexError, OSError, ValueError, json.JSONDecodeError) as exc:
+        sys.exit(f"参数或草稿文件有误：{exc}")
 
 
 if __name__ == "__main__":
