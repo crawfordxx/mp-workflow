@@ -124,6 +124,15 @@ def parse_blocks(body):
                 buf.append(lines[i].strip()[3:].strip())
                 i += 1
             blocks.append(("manifesto", buf))
+        elif s.startswith("```"):
+            lang = s[3:].strip() or "code"
+            buf = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                buf.append(lines[i].rstrip())
+                i += 1
+            i += 1  # 跳过收尾 ```
+            blocks.append(("fence", (lang, buf)))
         elif s.startswith("## "):
             blocks.append(("h2", s[3:].strip()))
             i += 1
@@ -218,6 +227,20 @@ def render_halftone(meta):
         '<td style="padding:0 0 2px 10px;vertical-align:bottom;">%s</td>'
         "</tr></table>"
     ) % (dots, tag_html)
+
+
+def render_fence(lang, code_lines):
+    """FIELD NOTE 风格代码块：黑底、等宽浅字、灰标签行。微信安全（无 pre 依赖，手动换行）。"""
+    lines_html = "<br/>".join(
+        esc(line).replace(" ", "&nbsp;") if line else "&nbsp;" for line in code_lines
+    )
+    label = mono_small(esc(lang.upper()) + " · 可直接复制", MUTE)
+    return (
+        '<section style="background:%s;padding:14px 16px 12px;margin:22px 0;">'
+        "%s"
+        '<section style="font-family:%s;font-size:12.5px;color:#E8E8E8;line-height:1.9;' 
+        'letter-spacing:0;word-break:break-all;margin:6px 0 0;">%s</section></section>'
+    ) % (DARK, label, MONO, lines_html)
 
 
 def render_h2(num, title):
@@ -353,6 +376,8 @@ def render_article(meta, blocks, images_map):
             out.append(render_quote(payload))
         elif kind == "redcard":
             out.append(render_redcard(payload))
+        elif kind == "fence":
+            out.append(render_fence(payload[0], payload[1]))
         elif kind == "manifesto":
             out.append(render_manifesto(payload))
         elif kind == "list":
