@@ -35,7 +35,7 @@ description: 公众号创作总编排：账号定位、选题研究、长短文�
 定位（按需） → 找候选 → 证据与对标 → 选题 → 内容简报 → 标题矩阵
   → 原生写 markdown（强制 less-ai-tone）→ less-ai-tone 白名单清理
   → 找图优先配图（无合适图用 GPT Image 2）→ Culture Fragment 封面
-  → 需要动效时 seedance 出视频 → 转 GIF 进文章 → 加微信二维码广告
+  → 需要动效时 seedance 出视频 → 转 GIF 进文章
   → upload_img / upload_thumb → render.py → validate_draft → create_draft → 后台人工发表
 ```
 
@@ -52,7 +52,6 @@ article/
 ├── img/
 │   ├── 01-主题.png
 │   └── cover.png
-│   └── 微信二维码.png
 ├── images.json
 ├── content.html
 ├── preview.html
@@ -92,23 +91,9 @@ article/
 - 不编造案例、数据、引用、人名、体验或作者立场；未提供的内容写进待补清单。
 - 输出文章时保存 `quality-check.md`，包含字数、最长段、首段、边界段、事实来源、CTA 检查结果，以及 less-ai-tone 清理的命中与改写记录。
 
-### 文末微信广告（长文默认）
+### 文末联系区（本地可选）
 
-长文在参考资料之后固定追加一个联系区，作为全文唯一的行动引导：
-
-```markdown
-## 深度学习 AI，找我
-
-想系统地把 AI 用进工作、产品、设计或内容创作，可以加我微信聊聊。
-
-![微信二维码](img/微信二维码.png)
-
-> 扫码添加微信，备注「AI 学习」，免费领取 AI 学习资料。
-```
-
-- 二维码必须是用户提供、可正常识别的图片，保存为 `img/微信二维码.png`，上传后写入 `images.json` 并重新渲染。
-- 用户没有提供二维码时，不能生成或伪造二维码；明确提示需要补充二维码后再创建草稿。
-- 用户明确要求不带广告、短文或纯文字群发时，不追加该联系区。
+开源版不内置任何广告或二维码。若本目录存在 `LOCAL.md`（个人本地配置，已 git 忽略，不入开源库），其中规则在本机生效且优先级最高；开源用户忽略本条即可。
 
 标题先读 [标题系统](references/title-system.md)。完整文章默认生成 10–12 个、至少覆盖 6 类标题机制；用户只需标题时可给 5 个。每个标题都标明机制、评分和风险，标题承诺必须由正文兑现。高风险标题不得作为综合首选。
 
@@ -184,7 +169,6 @@ python3 "$SKILL_DIR/publish.py" myip
 python3 "$SKILL_DIR/publish.py" token
 python3 "$SKILL_DIR/publish.py" upload_thumb ./img/cover.png
 python3 "$SKILL_DIR/publish.py" upload_img ./img/01-主题.png
-python3 "$SKILL_DIR/publish.py" upload_img ./img/微信二维码.png
 python3 "$SKILL_DIR/render.py" article.md --images images.json -o content.html
 python3 "$SKILL_DIR/publish.py" validate_draft draft.json
 python3 "$SKILL_DIR/publish.py" create_draft draft.json

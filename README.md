@@ -19,11 +19,19 @@
 # 把成稿排成 FIELD NOTE 版式（含手机宽预览）
 python3 render.py article.md --images images.json -o content.html --preview preview.html
 
-# 创建草稿（需先在公众号后台配置 IP 白名单）
+# 创建草稿（需先完成下方 IP 白名单配置）
 export WECHAT_APPID=<AppID> WECHAT_SECRET=<AppSecret>
 python3 publish.py validate_draft draft.json
 python3 publish.py create_draft draft.json
 ```
+
+## 配置：IP 白名单（发布前一次性设置）
+
+调用微信 API 的机器，出口 IP 必须在公众号白名单里，否则报 `40164 invalid ip`：
+
+1. 打开微信公众号后台 [mp.weixin.qq.com](https://mp.weixin.qq.com) → 设置与开发 → 基本配置 → IP 白名单（开发者文档入口：[developers.weixin.qq.com](https://developers.weixin.qq.com)）
+2. 本机先运行 `python3 publish.py myip`，微信会回显你的出口公网 IP，把它原样填进白名单
+3. 修改白名单需要公众号管理员扫码确认；家庭宽带动态 IP 变化后要重新添加
 
 写法、方言与完整管线见 [SKILL.md](SKILL.md)，视觉规范见 [DESIGN.md](DESIGN.md)。
 
